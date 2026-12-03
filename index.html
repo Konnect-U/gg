@@ -48,6 +48,16 @@
     var l=document.createElement("link");l.rel="manifest";l.href=u;document.head.appendChild(l);
   }catch(e){}
   var tk=(params.get("t")||"").replace(/[^0-9a-fA-F]/g,"");
+  try{sessionStorage.removeItem("widget_closed_"+id);}catch(e){}
+  var seenOpen=false;
+  window.addEventListener("message",function(ev){
+    var d=ev.data;
+    if(!d||d.type!=="voice-assistant-widget"||d.action!=="resize")return;
+    if(d.size==="expanded"){seenOpen=true;}
+    else if(d.size==="small"&&seenOpen){
+      setTimeout(function(){try{sessionStorage.removeItem("widget_closed_"+id);}catch(e){}location.reload();},150);
+    }
+  });
   var s=document.createElement("script");
   s.src="https://app.konnect-u.com/embed.js";
   s.setAttribute("data-assistant-id",id);
